@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Samarth: Agri-Climate Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #4CAF50; 
+            --secondary-yellow: #FFC107; 
+            --background-light: #f8fcf9;
+            --text-dark: #333;
+            --text-medium: #666;
+            --border-light: #ddd;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--primary-green);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-weight: 500;
+            font-size: 1.8em;
+        }
+
+        .dashboard-container {
+            flex-grow: 1;
+            max-width: 1000px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+            color: var(--text-medium);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 800px; 
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s;
+            text-decoration: none; 
+            color: var(--text-dark);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .card.active {
+            background-color: var(--primary-green);
+            color: white !important;
+        }
+        .card.active h3 {
+            color: white !important;
+        }
+        .card.active img {
+            filter: brightness(0) invert(1); /* Makes the image/icon white */
+        }
+
+        .card img {
+            width: 80px; 
+            height: 80px;
+            margin-bottom: 15px;
+            object-fit: contain;
+            transition: filter 0.3s;
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: 500;
+            color: var(--primary-green);
+            transition: color 0.3s;
+        }
+
+        .input-area {
+            width: 100%;
+            max-width: 600px; 
+            background: #fff;
+            padding: 15px 20px;
+            border: 1px solid var(--border-light);
+            border-radius: 30px;
+            display: flex;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .input-area input[type="text"] {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: none;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .input-area button {
+            background-color: #388E3C; 
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2); 
+        }
+        .input-area button:hover {
+            background-color: var(--primary-green); 
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+                padding: 0 10px;
+            }
+            .card img {
+                width: 60px;
+                height: 60px;
+            }
+            .welcome-text {
+                font-size: 1em;
+                margin-bottom: 25px;
+            }
+            .dashboard-container {
+                margin: 20px auto;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌱 Project Samarth: Agri-Climate Insights</h1>
+    </div>
+
+    <div class="dashboard-container">
+        <p class="welcome-text">
+            Welcome to Project Samarth! Select a category below to explore agri-climate data and insights for Karnataka, or use the quick search.
+        </p>
+
+        <div class="card-grid">
+            
+            <a href="#" id="card-Crop" class="card" onclick="handleCardClick('Crop', event)">
+                <img src="{{ url_for('static', filename='crop_icon.png') }}" alt="Crop Icon"> 
+                <h3>Crop Production</h3>
+            </a>
+
+            
+            <a href="#" id="card-Climate" class="card" onclick="handleCardClick('Climate', event)">
+                <img src="{{ url_for('static', filename='climate_icon.png') }}" alt="Climate Icon"> 
+                <h3>Climate & Rainfall</h3>
+            </a>
+
+            
+            <a href="#" id="card-Karnataka" class="card" onclick="handleCardClick('Karnataka', event)">
+                <img src="{{ url_for('static', filename='karnataka_icon.png') }}" alt="Karnataka Map Icon"> 
+                <h3>Karnataka Focus</h3>
+            </a>
+
+            
+            <a href="#" id="card-Advice" class="card" onclick="handleCardClick('Advice', event)">
+                <img src="{{ url_for('static', filename='advice_icon.png') }}" alt="Advice Icon"> 
+                <h3>Insights & Advice</h3>
+            </a>
+        </div>
+
+        <div class="input-area">
+            <form onsubmit="handleQuickQuery(event)"> 
+                <input type="text" id="quick_query_input" placeholder="Ask a quick question about agri-climate...">
+                <button type="submit">Go</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Use a flag in localStorage to remember the selected state
+        function handleCardClick(categoryName, event) {
+            event.preventDefault();
+            // Store the selected category
+            localStorage.setItem('selectedCategory', categoryName);
+            // Redirect to the chat interface, passing the category as a URL parameter
+            window.location.href = `/chat?category=${categoryName}`;
+        }
+
+        function handleQuickQuery(event) {
+            event.preventDefault();
+            const input = document.getElementById('quick_query_input');
+            const query = input.value.trim();
+            if (query) {
+                // Clear any lingering category state
+                localStorage.removeItem('selectedCategory'); 
+                // Redirect to the chat interface, passing the query for immediate display/submission
+                window.location.href = `/chat?query=${encodeURIComponent(query)}`;
+            }
+        }
+        
+        // Apply the green style on page load if the user is redirected back to the dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            const selectedCategory = localStorage.getItem('selectedCategory');
+            if (selectedCategory) {
+                const card = document.getElementById(`card-${selectedCategory}`);
+                if (card) {
+                    card.classList.add('active');
+                }
+                // Clear the state after 1 second so it doesn't persist on a new visit
+                setTimeout(() => {
+                    localStorage.removeItem('selectedCategory');
+                    card.classList.remove('active');
+                }, 1000); 
+            }
+        });
+    </script>
+</body>
+</html>

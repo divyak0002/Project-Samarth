@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Samarth: Agri-Climate Q&A</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #4CAF50; 
+            --secondary-yellow: #FFC107; 
+            --background-light: #f8fcf9;
+            --chat-bubble-user: #e0f2f1; 
+            --chat-bubble-ai: #dcedc8; 
+            --text-dark: #333;
+            --text-medium: #666;
+            --border-light: #ddd;
+            --button-size: 40px; /* Define a consistent size for the circular button */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--primary-green);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-weight: 500;
+            font-size: 1.8em;
+        }
+        .header a {
+            color: white;
+            text-decoration: none;
+            position: absolute;
+            left: 20px;
+            top: 15px;
+            font-size: 1.2em;
+        }
+
+        .chat-container {
+            flex-grow: 1;
+            max-width: 900px;
+            width: 100%;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 80px; 
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background-color: var(--chat-bubble-user);
+            color: var(--text-dark);
+            border-bottom-right-radius: 5px; 
+        }
+
+        .chat-message.ai {
+            align-self: flex-start;
+            background-color: var(--chat-bubble-ai);
+            color: var(--text-dark);
+            border-bottom-left-radius: 5px; 
+            border-left: 3px solid var(--primary-green); 
+        }
+        
+        .chat-message.ai h3 {
+            margin-top: 0;
+            color: var(--primary-green);
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .chat-message.ai .traceability {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-light);
+            font-size: 0.85em;
+            color: var(--text-medium);
+        }
+        .chat-message.ai .traceability h4 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1em;
+            color: var(--primary-green);
+        }
+
+        .chat-message.ai-thinking {
+            align-self: flex-start;
+            background-color: #f0f0f0;
+            color: #777;
+            padding: 10px 15px;
+            border-bottom-left-radius: 5px;
+            font-style: italic;
+        }
+        
+        .input-area {
+            position: sticky; 
+            bottom: 0;
+            width: 100%;
+            background: #fff;
+            padding: 15px 20px; 
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center; /* Ensure items are vertically centered */
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            margin-top: auto; 
+        }
+
+        .input-area form {
+            display: flex;
+            flex-grow: 1;
+            align-items: center;
+        }
+
+        .input-area input[type="text"] {
+            flex-grow: 1;
+            padding: 12px 18px;
+            border: 1px solid var(--border-light);
+            border-radius: 25px;
+            font-size: 1em;
+            margin-right: 10px;
+            outline: none;
+            transition: border-color 0.2s;
+            /* Ensure input height accommodates the button */
+            height: var(--button-size); 
+            line-height: var(--button-size);
+            padding: 0 18px; /* Reset vertical padding */
+        }
+
+        /* STYLED FOR CIRCULAR ICON BUTTON */
+        .input-area button {
+            background-color: #388E3C; 
+            color: white;
+            border: none;
+            border-radius: 50%; /* Makes it circular */
+            width: var(--button-size); /* Fixed width */
+            height: var(--button-size); /* Fixed height */
+            padding: 0; /* Remove padding */
+            font-size: 1.2em; /* Size of the icon */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); 
+            line-height: 1; /* Center the icon */
+            flex-shrink: 0; /* Prevents button from shrinking */
+        }
+        .input-area button:hover {
+            background-color: var(--primary-green); 
+        }
+        
+        /* Style for the SVG icon within the button */
+        .input-area button svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="{{ url_for('dashboard') }}">&larr; Dashboard</a>
+        <h1>🌱 Project Samarth: Agri-Climate Q&A</h1>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-history" id="chatHistory">
+            
+            <div class="chat-message ai">
+                <h3>Welcome to Project Samarth!</h3>
+                <p>{{ welcome_message | safe }}</p>
+            </div>
+            
+            {% if result_text and query %}
+            <div class="chat-message user">
+                <p>{{ query }}</p>
+            </div>
+            <div class="chat-message ai">
+                <h3>Query Result:</h3>
+                <p>{{ result_text|safe }}</p>
+                <div class="traceability">
+                    <h4>Traceability & Architecture:</h4>
+                    <p>
+                        <b>Design Choice:</b> <b>Responsible Data Pivot.</b> Correlation was invalid (data time gap). We chose to integrate genuine single-year data with <b>Historical Climate Context</b> (long-term mean) instead of synthesizing data.<br>
+                        <b>Integration Link:</b> Custom Python pipeline merging <b>10 siloed crop files</b> and a <b>District ↔ Subdivision ↔ Historical Climate Map</b> to establish a high-integrity, contextual data foundation.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div id="thinking-message"></div>
+        </div>
+
+        <div class="input-area">
+            <form action="{{ url_for('answer_query') }}" method="post" onsubmit="showThinking(event)">
+                <input type="hidden" name="category_hidden" value="{{ category | default('') }}"> 
+                
+                <input type="text" name="user_query" id="user_query_input" 
+                    placeholder="e.g.: {{ category_placeholder | default('Compare RICE production in BAGALKOTE and BELAGAVI') }}" required>
+                
+                <button type="submit">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function showThinking(event) {
+            const input = document.getElementById('user_query_input');
+            const history = document.getElementById('chatHistory');
+            const thinkingDiv = document.getElementById('thinking-message');
+            
+            history.innerHTML += `<div class="chat-message user"><p>${input.value}</p></div>`;
+            
+            thinkingDiv.innerHTML = `<div class="chat-message ai-thinking">Samarth is processing the request...</div>`;
+            history.scrollTop = history.scrollHeight; 
+            
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const history = document.getElementById('chatHistory');
+            history.scrollTop = history.scrollHeight;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const passedQuery = urlParams.get('query');
+            
+            if (passedQuery) {
+                const input = document.getElementById('user_query_input');
+                input.value = decodeURIComponent(passedQuery);
+                document.querySelector('.input-area form').dispatchEvent(new Event('submit', { cancelable: true }));
+            }
+        });
+    </script>
+</body>
+</html>
